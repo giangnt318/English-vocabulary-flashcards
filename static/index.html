@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo bộ flashcard</title>
+  <style>
+    :root {
+      --bg-page: #f5f6fa;
+      --bg-card: #ffffff;
+      --navy: #0c2461;
+      --navy-light: #1e3799;
+      --green: #44bd32;
+      --gray: #747d8c;
+      --border: #dfe4ea;
+      --red: #ff4757;
+      --red-bg: #fff1f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Times New Roman', Times, serif; }
+    body { background: var(--bg-page); color: #2f3542; padding: 24px 16px 48px; }
+    .app { max-width: 1100px; margin: 0 auto; background: var(--bg-card); border-radius: 14px;
+           box-shadow: 0 10px 28px rgba(12, 36, 97, 0.08); overflow: hidden; }
+    header { background: var(--navy); color: #fff; padding: 20px; text-align: center; }
+    header h1 { font-size: 1.5rem; text-transform: uppercase; letter-spacing: .6px; }
+    header p { color: #dcdde1; font-style: italic; margin-top: 4px; }
+    main { padding: 20px; }
+    label.field { display: flex; align-items: center; gap: 10px; font-weight: bold; color: var(--navy); margin-bottom: 18px; }
+    label.field input { flex: 1; max-width: 480px; }
+    input[type=text] { font-size: 1rem; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; width: 100%; }
+    input[type=text]:focus { outline: 2px solid var(--navy-light); border-color: transparent; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th { text-align: left; color: var(--navy); font-size: .95rem; padding: 8px 6px; border-bottom: 2px solid var(--border); }
+    td { padding: 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    td.num { width: 36px; color: var(--gray); padding-top: 14px; text-align: center; }
+    td.del { width: 44px; text-align: center; }
+    col.c-word { width: 24%; } col.c-type { width: 18%; } col.c-mean { width: 28%; } col.c-ipa { width: 22%; }
+    tr.invalid td { background: var(--red-bg); }
+    tr.no-ipa td.ipa input { border: 2px solid var(--red); }
+    .hide-ipa .ipa { display: none; }
+    .ipa-note { color: var(--red); font-size: .85rem; margin-top: 3px; display: none; }
+    tr.no-ipa .ipa-note { display: block; }
+
+    .type-picker { position: relative; }
+    .type-btn { width: 100%; text-align: left; font-size: 1rem; padding: 8px 26px 8px 10px; border: 1px solid var(--border);
+                border-radius: 8px; background: #fff; cursor: pointer; position: relative; min-height: 38px; }
+    .type-btn::after { content: '▾'; position: absolute; right: 10px; top: 8px; color: var(--gray); }
+    .type-btn.empty { color: var(--gray); }
+    .type-menu { position: fixed; z-index: 10; background: #fff;
+                 border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 20px rgba(12,36,97,.12);
+                 padding: 6px 0; display: none; white-space: nowrap; }
+    .type-picker.open .type-menu { display: block; }
+    .type-menu label { display: flex; gap: 8px; align-items: center; padding: 6px 12px; cursor: pointer; }
+    .type-menu label:hover { background: #eef2ff; }
+
+    button { font-size: 1rem; font-weight: bold; border: none; border-radius: 8px; padding: 10px 18px; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    .btn-del { background: none; color: var(--gray); font-size: 1.2rem; padding: 6px 10px; }
+    .btn-del:hover:not(:disabled) { color: var(--red); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+    .btn-add { background: #eef2ff; color: var(--navy); }
+    .btn-review { background: var(--navy-light); color: #fff; }
+    .btn-submit { background: var(--green); color: #fff; margin-left: auto; }
+    #message { margin-top: 16px; padding: 12px 14px; border-radius: 8px; display: none; line-height: 1.5; white-space: pre-line; }
+    #message.error { display: block; background: var(--red-bg); color: #c0392b; border: 1px solid #ffc9cf; }
+    #message.info { display: block; background: #eef2ff; color: var(--navy); border: 1px solid #c7d2fe; }
+    #message.success { display: block; background: #edfbea; color: #2d7a1f; border: 1px solid #b8e8ae; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Tạo bộ flashcard từ vựng</h1>
+      <p>Thêm từ → Review để tạo IPA → Submit để xuất file HTML</p>
+    </header>
+    <main>
+      <label class="field">File name <input type="text" id="filename" placeholder="Ví dụ: Từ vựng Ms. Giang - 0112" /></label>
+
+      <div class="table-wrap">
+        <table id="table" class="hide-ipa">
+          <colgroup><col /><col class="c-word" /><col class="c-type" /><col class="c-mean" /><col class="c-ipa ipa" /><col /></colgroup>
+          <thead>
+            <tr><th>#</th><th>Từ mới</th><th>Type</th><th>Ý nghĩa</th><th class="ipa">IPA</th><th></th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button class="btn-add" id="btnAdd" type="button">+ Thêm mới</button>
+        <button class="btn-review" id="btnReview" type="button">Review</button>
+        <button class="btn-submit" id="btnSubmit" type="button">Submit</button>
+      </div>
+      <div id="message"></div>
+    </main>
+  </div>
+
+  <script>
+    const CONN_HINT = 'Kiểm tra kết nối mạng rồi thử lại (nếu chạy trên máy: kiểm tra cửa sổ terminal đang chạy app.py).';
+    let TYPES = [];
+    const rows = [];          // { el, word, mean, ipa, types: [] , refs }
+    let reviewed = false;
+    let dirty = false;
+
+    const tbody = document.getElementById('rows');
+    const table = document.getElementById('table');
+    const msg = document.getElementById('message');
+    const filenameEl = document.getElementById('filename');
+    const btnReview = document.getElementById('btnReview');
+    const btnSubmit = document.getElementById('btnSubmit');
+
+    function setDirty() { dirty = true; }
+    window.addEventListener('beforeunload', (e) => {
+      if (!dirty) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
+
+    function showMessage(kind, text) {
+      msg.className = kind;
+      msg.textContent = text;
+    }
+    function clearMessage() { msg.className = ''; msg.textContent = ''; }
+
+    function isBlank(r) {
+      return !r.word.trim() && !r.mean.trim() && r.types.length === 0 && !r.ipa.trim();
+    }
+
+    // Chỉ tô đỏ hàng đã được Review với đúng từ hiện tại mà vẫn chưa có IPA.
+    function updateIpaState(r) {
+      const w = r.word.trim();
+      r.el.classList.toggle('no-ipa', !!w && r.reviewedWord === w && !r.ipa.trim());
+    }
+
+    function renumber() {
+      rows.forEach((r, i) => { r.refs.num.textContent = i + 1; });
+      const only = rows.length === 1;
+      rows.forEach(r => { r.refs.del.disabled = only; });
+    }
+
+    function updateTypeLabel(r) {
+      r.refs.typeBtn.textContent = r.types.length ? r.types.join(', ') : 'Chọn loại từ';
+      r.refs.typeBtn.classList.toggle('empty', r.types.length === 0);
+    }
+
+    function textInput(placeholder) {
+      const i = document.createElement('input');
+      i.type = 'text';
+      i.placeholder = placeholder;
+      return i;
+    }
+
+    function addRow(focus) {
+      const r = { word: '', mean: '', ipa: '', types: [], refs: {}, ipaSource: '', reviewedWord: null };
+      const tr = document.createElement('tr');
+      r.el = tr;
+
+      const tdNum = document.createElement('td'); tdNum.className = 'num';
+      r.refs.num = tdNum;
+
+      const tdWord = document.createElement('td');
+      const word = textInput('Ví dụ: Postpone');
+      word.addEventListener('input', () => {
+        r.word = word.value;
+        if (r.ipa) { r.ipa = ''; ipa.value = ''; }
+        r.ipaSource = '';
+        r.reviewedWord = null;
+        ipa.placeholder = reviewed ? 'Bấm Review lại hoặc nhập tay' : '';
+        updateIpaState(r);
+        tr.classList.remove('invalid');
+        setDirty();
+      });
+      tdWord.appendChild(word);
+
+      const tdType = document.createElement('td');
+      const picker = document.createElement('div'); picker.className = 'type-picker';
+      const typeBtn = document.createElement('button'); typeBtn.type = 'button'; typeBtn.className = 'type-btn';
+      const menu = document.createElement('div'); menu.className = 'type-menu';
+      TYPES.forEach(t => {
+        const lab = document.createElement('label');
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = t;
+        cb.addEventListener('change', () => {
+          r.types = TYPES.filter(x => menu.querySelector(`input[value="${CSS.escape(x)}"]`).checked);
+          updateTypeLabel(r);
+          tr.classList.remove('invalid');
+          setDirty();
+        });
+        lab.append(cb, document.createTextNode(t));
+        menu.appendChild(lab);
+      });
+      typeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const wasOpen = picker.classList.contains('open');
+        closeAllPickers();
+        if (wasOpen) return;
+        const rect = typeBtn.getBoundingClientRect();
+        menu.style.minWidth = rect.width + 'px';
+        menu.style.left = rect.left + 'px';
+        picker.classList.add('open');
+        const h = menu.offsetHeight;
+        const below = window.innerHeight - rect.bottom - 8;
+        menu.style.top = (below >= h ? rect.bottom + 4 : Math.max(8, rect.top - h - 4)) + 'px';
+      });
+      menu.addEventListener('click', e => e.stopPropagation());
+      picker.append(typeBtn, menu);
+      tdType.appendChild(picker);
+      r.refs.typeBtn = typeBtn;
+
+      const tdMean = document.createElement('td');
+      const mean = textInput('Nghĩa tiếng Việt');
+      mean.addEventListener('input', () => { r.mean = mean.value; tr.classList.remove('invalid'); setDirty(); });
+      mean.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing && rows[rows.length - 1] === r) addRow(true);
+      });
+      tdMean.appendChild(mean);
+
+      const tdIpa = document.createElement('td'); tdIpa.className = 'ipa';
+      const ipa = textInput('');
+      ipa.addEventListener('input', () => { r.ipa = ipa.value; r.ipaSource = ipa.value.trim() ? 'manual' : ''; updateIpaState(r); tr.classList.remove('invalid'); setDirty(); });
+      const note = document.createElement('div'); note.className = 'ipa-note';
+      note.textContent = 'Chưa có IPA – vui lòng nhập tay';
+      tdIpa.append(ipa, note);
+      r.refs.ipa = ipa;
+
+      const tdDel = document.createElement('td'); tdDel.className = 'del';
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'btn-del';
+      del.title = 'Xóa hàng'; del.textContent = '✕';
+      del.addEventListener('click', () => {
+        if (rows.length === 1) return;
+        rows.splice(rows.indexOf(r), 1);
+        tr.remove();
+        renumber();
+        setDirty();
+      });
+      tdDel.appendChild(del);
+      r.refs.del = del;
+
+      tr.append(tdNum, tdWord, tdType, tdMean, tdIpa, tdDel);
+      tbody.appendChild(tr);
+      rows.push(r);
+      updateTypeLabel(r);
+      renumber();
+      if (focus) word.focus();
+      return r;
+    }
+
+    function closeAllPickers() {
+      document.querySelectorAll('.type-picker.open').forEach(p => p.classList.remove('open'));
+    }
+    document.addEventListener('click', closeAllPickers);
+    window.addEventListener('resize', closeAllPickers);
+    document.addEventListener('scroll', closeAllPickers, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllPickers(); });
+
+    document.getElementById('btnAdd').addEventListener('click', () => { addRow(true); setDirty(); });
+    filenameEl.addEventListener('input', setDirty);
+
+    async function postJSON(url, body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      let data = {};
+      try { data = await res.json(); } catch (_) {}
+      return { status: res.status, data };
+    }
+
+    btnReview.addEventListener('click', async () => {
+      // IPA bạn đã tự nhập/sửa (manual) được giữ nguyên, không tra lại.
+      const targets = rows.filter(r => r.word.trim() && r.ipaSource !== 'manual');
+      if (!rows.some(r => r.word.trim())) { showMessage('error', 'Chưa có từ mới nào để Review.'); return; }
+      const snapshot = targets.map(r => r.word.trim());
+      btnReview.disabled = true;
+      btnReview.textContent = 'Đang tạo IPA…';
+      clearMessage();
+      try {
+        const { status, data } = await postJSON('/api/review', { words: snapshot });
+        if (status !== 200) throw new Error('HTTP ' + status);
+        reviewed = true;
+        table.classList.remove('hide-ipa');
+        targets.forEach((r, i) => {
+          // Bỏ qua kết quả nếu từ đã bị sửa trong lúc đang chờ, hoặc người dùng đã tự nhập IPA.
+          if (!rows.includes(r) || r.word.trim() !== snapshot[i] || r.ipaSource === 'manual') return;
+          r.ipa = data.ipas[i] || '';
+          r.ipaSource = r.ipa ? 'auto' : '';
+          r.reviewedWord = snapshot[i];
+          r.refs.ipa.value = r.ipa;
+          r.refs.ipa.placeholder = r.ipa ? '' : 'Nhập IPA, ví dụ /faɪnd/';
+        });
+        rows.forEach(updateIpaState);
+        const missing = rows.filter(r => r.el.classList.contains('no-ipa')).length;
+        setDirty();
+        if (missing) {
+          showMessage('error', `Có ${missing} từ chưa tìm được IPA (tô đỏ). Vui lòng nhập tay trước khi Submit.`);
+        } else {
+          showMessage('info', 'Đã tạo IPA cho tất cả các từ. Kiểm tra lại rồi bấm Submit.');
+        }
+      } catch (err) {
+        showMessage('error', 'Không tạo được IPA: ' + err.message + '. ' + CONN_HINT);
+      } finally {
+        btnReview.disabled = false;
+        btnReview.textContent = 'Review';
+      }
+    });
+
+    function markInvalid(rowNumbers, list) {
+      rows.forEach(r => r.el.classList.remove('invalid'));
+      rowNumbers.forEach(n => { if (list[n - 1]) list[n - 1].el.classList.add('invalid'); });
+    }
+
+    function validate(list) {
+      const errors = [];
+      if (!filenameEl.value.trim()) errors.push({ row: null, message: 'Vui lòng nhập File name.' });
+      if (/[\\/:*?"<>|]/.test(filenameEl.value)) {
+        errors.push({ row: null, message: 'File name không được chứa ký tự: \\ / : * ? " < > |' });
+      }
+      if (!list.length) errors.push({ row: null, message: 'Chưa có từ vựng nào.' });
+      list.forEach((r, idx) => {
+        const i = idx + 1, missing = [];
+        if (!r.word.trim()) missing.push('Từ mới');
+        if (!r.types.length) missing.push('Type');
+        if (!r.mean.trim()) missing.push('Ý nghĩa');
+        if (!r.ipa.trim()) missing.push('IPA');
+        if (missing.length) errors.push({ row: i, message: `Hàng ${i}: thiếu ${missing.join(', ')}` });
+      });
+      return errors;
+    }
+
+    async function doSubmit() {
+      // Xoá hàng trống trước, để số hàng trong thông báo lỗi khớp cột # trên màn hình.
+      rows.filter(isBlank).forEach(r => {
+        if (rows.length === 1) return;
+        rows.splice(rows.indexOf(r), 1);
+        r.el.remove();
+      });
+      renumber();
+      const list = rows.filter(r => !isBlank(r));
+      if (!reviewed && list.length) {
+        showMessage('error', 'Hãy bấm Review để tạo IPA trước khi Submit.');
+        return;
+      }
+      const errors = validate(list);
+      if (errors.length) {
+        markInvalid(errors.filter(e => e.row).map(e => e.row), list);
+        showMessage('error', errors.map(e => e.message).join('\n'));
+        return;
+      }
+      btnSubmit.disabled = true;
+      try {
+        const res = await fetch('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: filenameEl.value,
+            rows: list.map(r => ({ word: r.word, types: r.types, mean: r.mean, ipa: r.ipa })),
+          }),
+        });
+        if (res.ok) {
+          const name = downloadName(res.headers.get('Content-Disposition'));
+          const url = URL.createObjectURL(await res.blob());
+          const a = document.createElement('a');
+          a.href = url; a.download = name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          dirty = false;
+          markInvalid([], list);
+          showMessage('success', `Đã tạo file "${name}" (${list.length} từ). Trình duyệt đang tải file về máy (thường ở thư mục Downloads).`);
+          return;
+        }
+        let data = {};
+        try { data = await res.json(); } catch (_) {}
+        if (res.status === 400 && data.errors) {
+          markInvalid(data.errors.filter(e => e.row).map(e => e.row), list);
+          showMessage('error', data.errors.map(e => e.message).join('\n'));
+        } else {
+          throw new Error('HTTP ' + res.status);
+        }
+      } catch (err) {
+        showMessage('error', 'Không xuất được file: ' + err.message + '. ' + CONN_HINT);
+      } finally {
+        btnSubmit.disabled = false;
+      }
+    }
+
+    // Lấy tên file từ header Content-Disposition (hỗ trợ tên tiếng Việt: filename*=UTF-8'')
+    function downloadName(header) {
+      const m = /filename\*=UTF-8''([^;]+)/i.exec(header || '');
+      if (m) { try { return decodeURIComponent(m[1]); } catch (_) {} }
+      const v = filenameEl.value.trim();
+      return /\.html$/i.test(v) ? v : v + '.html';
+    }
+    btnSubmit.addEventListener('click', () => doSubmit());
+
+    fetch('/api/types')
+      .then(r => r.json())
+      .then(d => { TYPES = d.types; addRow(false); })
+      .catch(() => showMessage('error', 'Không tải được dữ liệu ban đầu. ' + CONN_HINT));
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Cấu hình deploy lên Render (https://render.com) — gói Free.
+services:
+  - type: web
+    name: vocab-flashcards
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 90
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      # Mật khẩu vào tool. Render sẽ hỏi giá trị khi tạo service; để trống = ai có link cũng vào được.
+      - key: APP_PASSWORD
+        sync: false
