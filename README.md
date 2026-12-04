@@ -1,6 +1,6 @@
 # Tool tạo bộ flashcard từ vựng
 
-Web tool mở bằng trình duyệt: chạy trên máy của bạn, hoặc deploy lên [Render](https://render.com) để người khác dùng qua link. Bạn nhập **Từ mới**, **Type** (loại từ), **Ý nghĩa**, tool tự tạo phiên âm **IPA** và xuất ra một file HTML học từ vựng có giao diện giống file `Từ vựng Ms. Giang - 2411.html` (5 mục: Thẻ ghi nhớ, Nối từ, Xếp chữ, Nghe gõ, Dịch Anh).
+Web tool mở bằng trình duyệt: chạy trên máy của bạn, hoặc deploy lên [Render](https://render.com) để người khác dùng qua link. Bạn nhập **Từ mới**, **Type** (loại từ), **Ý nghĩa**, tool tự tạo phiên âm **IPA** và xuất ra một file HTML học từ vựng có giao diện giống file `Từ vựng Ms. Giang - 2511.html` (5 mục: Thẻ ghi nhớ, Nối từ, Xếp chữ, Nghe gõ, Dịch Anh).
 
 ## Cài đặt
 

@@ -10,6 +10,10 @@ TEMPLATE_PATH = BASE_DIR / "templates" / "flashcard_template.html"
 TYPE_OPTIONS = ["Danh từ", "Động từ", "Tính từ", "Trạng từ",
                 "Cụm động từ", "Cụm Danh từ", "Cụm Tính/ Trạng từ"]
 
+# Màu nhãn loại từ trong template (badge-noun/verb/adj/adv), theo loại từ đầu tiên — giống file mẫu 2511.
+POS_TYPES = {"Danh từ": "noun", "Động từ": "verb", "Tính từ": "adj", "Trạng từ": "adv",
+             "Cụm động từ": "verb", "Cụm Danh từ": "noun", "Cụm Tính/ Trạng từ": "adj"}
+
 INVALID_CHARS = set('\\/:*?"<>|')
 VOCAB_RE = re.compile(r"const vocabData = \[.*?\];", re.S)
 
@@ -26,6 +30,11 @@ def normalize_filename(name: str) -> str:
     return name
 
 
+def pos_type(types: str) -> str:
+    first = types.split(",")[0].strip()
+    return POS_TYPES.get(first, "noun")
+
+
 def _item_js(item: Dict) -> str:
     # Đổi mọi "<" thành \u003c để chuỗi không thể đóng <script> hay mở <!-- trong HTML.
     return json.dumps(item, ensure_ascii=False).replace("<", "\\u003c")
@@ -33,8 +42,9 @@ def _item_js(item: Dict) -> str:
 
 def render_html(template: str, rows: List[Dict]) -> str:
     items = [
-        {"id": i, "word": r["word"].strip(), "type": r["type"].strip(),
-         "mean": r["mean"].strip(), "ipa": r["ipa"].strip()}
+        {"id": i, "word": r["word"].strip(), "ipa": r["ipa"].strip(),
+         "pos": r["type"].strip(), "posType": pos_type(r["type"]),
+         "meaning": r["mean"].strip()}
         for i, r in enumerate(rows, start=1)
     ]
     block = "const vocabData = [\n" + ",\n".join("      " + _item_js(it) for it in items) + "\n    ];"

@@ -59,7 +59,7 @@ def test_submit_returns_html_download(client):
     assert cd.startswith("attachment")
     assert quote("Từ vựng 0112.html") in cd
     body = r.get_data(as_text=True)
-    assert "Hoãn" in body and "function getBadgeClass" in body
+    assert "Hoãn" in body and "function renderPart5" in body
 
 
 def test_submit_does_not_write_to_disk(client, tmp_path, monkeypatch):
@@ -76,7 +76,7 @@ def test_submit_twice_same_name_ok(client):
 
 def test_submit_joins_types(client):
     r = submit(client, [row(types=["Danh từ", "Động từ"])])
-    assert '"type": "Danh từ, Động từ"' in r.get_data(as_text=True)
+    assert '"pos": "Danh từ, Động từ"' in r.get_data(as_text=True)
 
 
 def test_submit_missing_fields_lists_rows(client):
