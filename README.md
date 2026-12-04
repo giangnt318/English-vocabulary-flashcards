@@ -47,9 +47,22 @@ Nếu gõ bị lỗi dấu trong trình duyệt, thử tắt rồi bật lại b
    Trình duyệt sẽ tự mở trang `http://127.0.0.1:5000`. Nếu không tự mở, hãy copy địa chỉ đó vào trình duyệt. **Giữ cửa sổ terminal mở** trong lúc dùng; tắt tool bằng `Ctrl + C`.
 
 2. Nhập **File name**, ví dụ `Từ vựng Ms. Giang - 0112` (không cần gõ `.html`).
-3. Nhập từng từ: **Từ mới**, chọn **Type** (chọn được nhiều loại, ví dụ "Danh từ, Động từ"), **Ý nghĩa**.
+3. **Cách nhanh — dán cả danh sách:** copy các dòng từ Excel / Google Sheets rồi dán vào ô **Dán danh sách từ**. Mỗi dòng một từ, các cột theo thứ tự:
+
+   | Từ mới | Type | IPA (để trống được) | Ý nghĩa |
+   |---|---|---|---|
+   | Associate | Danh từ, Động từ | | Kết nối; Cộng sự |
+
+   Bấm **Review**: các dòng được đổ vào bảng (dùng lại hàng trống trước) rồi tạo IPA luôn. Lưu ý:
+   - Dòng tiêu đề (`Từ mới`…) và dòng trống được bỏ qua.
+   - Type viết hoa/thường đều được, nhiều loại cách nhau bằng dấu phẩy. Type không nằm trong danh sách (ví dụ "Giới từ") sẽ được báo lại để bạn chọn tay.
+   - Nếu cột IPA có sẵn giá trị, tool giữ nguyên IPA đó.
+   - Có thể gõ tay thay cho copy: các cột cách nhau bằng phím `Tab` (hoặc từ 2 dấu cách trở lên).
+
+   **Hoặc nhập từng từ:** **Từ mới**, chọn **Type** (chọn được nhiều loại, ví dụ "Danh từ, Động từ"), **Ý nghĩa**.
    - Bấm **+ Thêm mới** để thêm một hàng. Nhấn `Enter` ở ô Ý nghĩa của hàng cuối cũng thêm hàng mới.
-   - Bấm **✕** để xoá hàng. Hàng để trống hoàn toàn sẽ được bỏ qua.
+   - Bấm **✕** để xoá hàng (xoá được cả hàng cuối cùng). Hàng để trống hoàn toàn sẽ được bỏ qua.
+   - Bấm **Xóa tất cả** để xoá toàn bộ bảng, ví dụ khi dán nhầm danh sách (tool hỏi xác nhận trước khi xoá).
 4. Bấm **Review**: tool tạo IPA cho mọi từ và hiện cột IPA (sửa được).
    - Hàng **tô đỏ** là từ chưa tìm được IPA → tự nhập phiên âm vào ô IPA, ví dụ `/faɪnd/`.
    - Nếu sửa "Từ mới" sau khi Review, IPA của hàng đó bị xoá: bấm Review lại hoặc nhập tay.
