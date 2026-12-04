@@ -61,7 +61,9 @@ Nếu đóng tab khi còn dữ liệu chưa Submit, trình duyệt sẽ hỏi x�
 
 1. [Free Dictionary API](https://dictionaryapi.dev/) (cần Internet, chỉ cho từ đơn). Kiểu phiên âm có dấu chấm tách âm tiết, ví dụ `/əˈplaɪ.əns/`.
 2. Thư viện `eng_to_ipa` (từ điển CMU, giọng Mỹ, chạy offline). Dùng cho cụm từ và khi không có Internet.
-3. Không có ở cả hai nguồn → để trống, bạn nhập tay. Thường gặp với từ hiếm hoặc mẫu cấu trúc như `Find + N + Adj`, `Tend to Vo`.
+3. Không có ở cả hai nguồn → để trống, bạn nhập tay. Thường gặp với từ hiếm hoặc tên riêng.
+
+Với mẫu cấu trúc, các ký hiệu `Vo`, `V-ing`, `N`, `Adj`, `Adv`, `sb`, `sth`, `+`… được bỏ qua, chỉ phiên âm các từ thật: `In order to Vo` → `/ɪn ˈɔrdər tɪ/`, `Find + N + Adj` → `/faɪnd/`.
 
 IPA tự động có thể chưa chuẩn (ví dụ "to" trong cụm từ có thể ra `tɪ`), nên hãy xem lại cột IPA trước khi Submit.
 

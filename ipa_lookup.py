@@ -43,11 +43,23 @@ def _wrap(ipa: str) -> str:
     return "/" + ipa.strip().strip("/").strip() + "/"
 
 
+def _strip_placeholders(text: str) -> str:
+    """Bỏ ký hiệu mẫu (Vo, N, Adj, sb, sth, V-ing/N...) và dấu '+', giữ lại các từ thật."""
+    kept = []
+    for tok in text.split():
+        parts = [p for p in tok.split("/") if p]
+        if all(p in PLACEHOLDERS or p == "+" for p in parts):
+            continue
+        kept.append(tok)
+    return " ".join(kept)
+
+
 def lookup_ipa(text: str) -> Optional[str]:
     text = " ".join(text.split()).lower()
-    if not text or any(ch.isdigit() for ch in text):
+    if any(ch.isdigit() for ch in text):
         return None
-    if any(tok in PLACEHOLDERS for tok in text.split()):
+    text = _strip_placeholders(text)
+    if not text:
         return None
     result = ipa_from_api(text) if " " not in text else None
     if not result:

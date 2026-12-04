@@ -69,7 +69,6 @@ def test_input_trimmed_and_lowercased(monkeypatch):
 
 def test_unknown_returns_none(monkeypatch):
     api_fails(monkeypatch)
-    assert lookup_ipa("Find + N + Adj") is None
     assert lookup_ipa("qwzxkj") is None
 
 
@@ -82,8 +81,28 @@ def test_api_text_without_slashes_gets_wrapped(monkeypatch):
     assert lookup_ipa("schedule") == "/ˈskɛ.dʒu.əl/"
 
 
-@pytest.mark.parametrize("text", ["Tend to Vo", "Help sb do sth", "1990", "Be + Adj"])
-def test_placeholders_and_digits_return_none(monkeypatch, text):
+@pytest.mark.parametrize("text,expected", [
+    ("In order to Vo", "/ɪn ˈɔrdər tɪ/"),
+    ("Tend to Vo", "/tɛnd tɪ/"),
+    ("Help sb do sth", "/hɛlp du/"),
+    ("Be + Adj", "/bi/"),
+    ("Find + N + Adj", "/faɪnd/"),
+    ("Look forward to V-ing/N", "/lʊk ˈfɔrwərd tɪ/"),
+])
+def test_placeholders_are_dropped_before_lookup(monkeypatch, text, expected):
+    api_fails(monkeypatch)
+    assert lookup_ipa(text) == expected
+
+
+def test_single_word_left_after_dropping_uses_api(monkeypatch):
+    calls = []
+    api_returns(monkeypatch, "/faɪnd/", calls)
+    assert lookup_ipa("Find + N + Adj") == "/faɪnd/"
+    assert calls[0].endswith("/find")
+
+
+@pytest.mark.parametrize("text", ["N + Adj", "sb/sth", "1990", "+"])
+def test_only_placeholders_or_digits_return_none(monkeypatch, text):
     api_fails(monkeypatch)
     assert lookup_ipa(text) is None
 
